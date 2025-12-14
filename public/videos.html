@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Videos - Media Streamer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <nav class="bg-gray-800 p-4 flex justify-between items-center sticky top-0 z-10">
+    <a href="index.html" class="text-xl font-bold">← Back</a>
+    <div class="flex-1 mx-4">
+      <input type="text" id="searchInput" placeholder="Search videos..." class="w-full p-2 bg-gray-700 rounded">
+    </div>
+    <a href="upload.html?type=video" class="bg-blue-600 px-4 py-2 rounded">Upload Video</a>
+  </nav>
+  <main class="p-4">
+    <div id="mediaList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+  <script>
+    const type = 'video';
+    const listEl = document.getElementById('mediaList');
+    const searchInput = document.getElementById('searchInput');
+
+    async function loadMedia(query = '') {
+      const url = query ? `/api/search?q=${encodeURIComponent(query)}&type=${type}` : `/api/media/${type}`;
+      const res = await fetch(url);
+      const media = await res.json();
+      listEl.innerHTML = media.map(m => `
+        <div class="bg-gray-700 p-4 rounded">
+          <h3 class="font-bold">${m.title}</h3>
+          <p class="text-sm text-gray-400">${m.description || 'No description'}</p>
+          <video controls class="w-full mt-2 rounded" src="/stream/${encodeURIComponent(m.url.split('/').pop())}"></video>
+        </div>
+      `).join('');
+    }
+
+    searchInput.addEventListener('input', (e) => loadMedia(e.target.value));
+    loadMedia();
+  </script>
+</body>
+</html>

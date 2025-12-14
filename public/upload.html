@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload - Media Streamer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-4">
+  <nav class="mb-4">
+    <a href="index.html" class="text-blue-400 hover:underline">← Back to Home</a>
+  </nav>
+  <main class="max-w-md mx-auto bg-gray-800 p-6 rounded">
+    <h1 class="text-2xl font-bold mb-4">Upload Media</h1>
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="mb-4">
+        <label class="block text-sm font-bold mb-2">Type:</label>
+        <select id="typeSelect" name="type" class="w-full p-2 bg-gray-700 rounded" required>
+          <option value="music">Music</option>
+          <option value="video">Video</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-bold mb-2">Title:</label>
+        <input type="text" name="title" class="w-full p-2 bg-gray-700 rounded" required>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-bold mb-2">Description:</label>
+        <textarea name="description" class="w-full p-2 bg-gray-700 rounded" rows="3"></textarea>
+      </div>
+      <div class="mb-4">
+        <label class="block text-sm font-bold mb-2">File:</label>
+        <input type="file" name="media" accept="audio/*,video/*" class="w-full p-2 bg-gray-700 rounded" required>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 py-2 rounded hover:bg-blue-700">Upload</button>
+    </form>
+    <p id="message" class="mt-4 text-center hidden"></p>
+  </main>
+  <script>
+    const form = document.getElementById('uploadForm');
+    const typeSelect = document.getElementById('typeSelect');
+    const message = document.getElementById('message');
+
+    // Pre-select type from URL if present (e.g., ?type=music)
+    const urlParams = new URLSearchParams(window.location.search);
+    const preType = urlParams.get('type');
+    if (preType && (preType === 'music' || preType === 'video')) {
+      typeSelect.value = preType;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      try {
+        const res = await fetch('/api/upload', { 
+          method: 'POST', 
+          body: formData 
+        });
+        const data = await res.json();
+        if (res.ok) {
+          message.textContent = 'Upload successful! Redirecting...';
+          message.classList.remove('hidden', 'text-red-400');
+          message.classList.add('text-green-400');
+          form.reset();
+          // Redirect to appropriate page after 2 seconds
+          setTimeout(() => {
+            const type = typeSelect.value;
+            window.location.href = type === 'music' ? 'music.html' : 'videos.html';
+          }, 2000);
+        } else {
+          throw new Error(data.error || 'Upload failed');
+        }
+      } catch (err) {
+        message.textContent = `Error: ${err.message}`;
+        message.classList.remove('hidden', 'text-green-400');
+        message.classList.add('text-red-400');
+      }
+    });
+  </script>
+</body>
+</html>
